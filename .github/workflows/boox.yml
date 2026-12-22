@@ -1,0 +1,48 @@
+name: Folio 2D BOOX APK
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/boox.yml']
+permissions:
+  contents: read
+jobs:
+  boox:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: ''
+      - run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Compile native ink with Onyx SDK
+        run: bash assemble.sh
+      - name: Verify signature, package and BOOX classes
+        run: |
+          set -eo pipefail
+          apk=app/build/outputs/apk/debug/app-debug.apk
+          tools="$ANDROID_HOME/build-tools/35.0.0"
+          "$tools/apksigner" verify "$apk"
+          "$tools/aapt" dump badging "$apk" > badging.txt
+          grep -F "package: name='app.folio.flat.debug'" badging.txt
+          unzip -p "$apk" 'classes*.dex' > classes.bin
+          for symbol in 'Lcom/onyx/android/sdk/pen/TouchHelper;' openRawDrawing rapidBounds 'Lapp/folio/flat/PenAdapter;'; do
+            grep -aFq "$symbol" classes.bin
+          done
+          unzip -p "$apk" assets/Folio.html | cmp - Folio.html
+          cp "$apk" Folio2D-BOOX-debug.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Folio2D-BOOX
+          if-no-files-found: error
+          path: |
+            Folio2D-BOOX-debug.apk
+            Folio2D-Rapid-Ink.json

@@ -354,7 +354,7 @@ function resumeBoox(){
   const r=c.getBoundingClientRect(),nav=$('nav').getBoundingClientRect();
   // Leave the controls outside the SDK input rectangle, even for stylus taps.
   const left=Math.max(r.left,nav.right+4),top=Math.max(r.top,$('#penStrip').getBoundingClientRect().bottom+3,$('#quick').getBoundingClientRect().bottom+3);
-  const right=Math.min(r.right,penOpen()?$('aside').getBoundingClientRect().left-5:r.right,$('#axis').getBoundingClientRect().left-3,$('#labelToggle').getBoundingClientRect().left-3);
+  const right=Math.min(r.right,penOpen()?$('aside').getBoundingClientRect().left-5:r.right,$('#axis').getBoundingClientRect().left-3);
   const bottom=Math.min(r.bottom,$('#scale').getBoundingClientRect().top-3);
   if(right-left<80||bottom-top<80)return;
   const scalePx=window.devicePixelRatio||1;
@@ -1829,7 +1829,7 @@ function fwBounds(){
  if(rapidOn&&nativeMode&&!useWindowInk)return [Math.ceil(r.left*d),Math.ceil(r.top*d),Math.floor(r.right*d),Math.floor(r.bottom*d)];
  const left=Math.ceil(Math.max(r.left,box('nav').right+4)*d),
  top=Math.ceil(Math.max(r.top,box('#penStrip').bottom+3,box('#quick').bottom+3)*d),
- right=Math.floor(Math.min(r.right,penOpen()?box('aside').left-5:r.right,box('#axis').left-3,box('#labelToggle').left-3)*d),
+ right=Math.floor(Math.min(r.right,penOpen()?box('aside').left-5:r.right,box('#axis').left-3)*d),
  bottom=Math.floor(Math.min(r.bottom,box('#scale').top-3)*d);
  return right-left>80*d&&bottom-top>80*d?[left,top,right,bottom]:[0,0,0,0]
 }

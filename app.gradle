@@ -1,0 +1,40 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'app.folio.flat'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'app.folio.flat'
+        minSdk 28
+        targetSdk 34
+        versionCode 1
+        versionName '1.0.0'
+    }
+    buildTypes {
+        debug { applicationIdSuffix '.debug' }
+    }
+}
+
+// Separate build to keep native libraries out of the portable APK.
+if (providers.gradleProperty('boox').isPresent()) {
+    android.sourceSets.main.java.srcDir 'src/boox/java'
+    // Both Onyx pen libraries bundle the shared C++ runtime for each ARM ABI.
+    android.packaging.jniLibs.pickFirsts.add('lib/*/libc++_shared.so')
+    // Onyx Base references old JCenter artifacts. Hugo is only a tracing annotation.
+    configurations.configureEach {
+        exclude group: 'com.jakewharton.hugo.fix', module: 'hugo-annotations'
+        // Match the SDK versions used by the eInkDraw reference on Note Air5 C.
+        resolutionStrategy.force 'com.onyx.android.sdk:onyxsdk-base:1.8.4',
+            'com.onyx.android.sdk:onyxsdk-device:1.3.3', 'com.onyx.android.sdk:onyxsdk-pen:1.5.2'
+        resolutionStrategy.force 'pub.devrel:easypermissions:3.0.0', 'com.tencent:mmkv:1.3.16'
+    }
+    dependencies {
+        implementation 'org.lsposed.hiddenapibypass:hiddenapibypass:6.1'
+        implementation 'androidx.graphics:graphics-core:1.0.4'
+        implementation 'com.onyx.android.sdk:onyxsdk-device:1.3.3'
+        implementation 'com.onyx.android.sdk:onyxsdk-pen:1.5.2'
+    }
+} else {
+    android.sourceSets.main.java.srcDir 'src/portable/java'
+}
+
+

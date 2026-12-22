@@ -1,0 +1,11 @@
+pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
+dependencyResolutionManagement { repositories {
+    google()
+    mavenCentral()
+    maven { url = uri('https://repo.boox.com/repository/maven-public/'); content { includeGroupByRegex 'com[.]onyx.*' } }
+    maven { url = uri('https://jitpack.io'); content { includeGroupByRegex 'com[.]github[.].*' } }
+} }
+rootProject.name = 'Folio2D'
+include ':app'
+
+
